@@ -1,0 +1,42 @@
+{
+  "days": 20075,
+  "unhealthy_days": 1857,
+  "unhealthy_share": 0.09250311332503114,
+  "season_share": {
+    "Fall": 0.0318,
+    "Spring": 0.0611,
+    "Summer": 0.2626,
+    "Winter": 0.0121
+  },
+  "hot_sunny_unhealthy": 0.36157407407407405,
+  "other_unhealthy": 0.06006140106056378,
+  "hot_sunny_calm": 0.5252854812398042,
+  "hot_sunny_breezy": 0.36308805790108567,
+  "hot_sunny_windy": 0.2200557103064067,
+  "wind_cut_calm_kmh": 15.4,
+  "wind_cut_windy_kmh": 21.3,
+  "thresholds": {
+    "hot_max_temp_c": 30.0,
+    "sunny_solar_mj": 24.0
+  },
+  "warning": {
+    "Few alerts": {
+      "caught": 0.11559139784946236,
+      "right": 0.5308641975308642
+    },
+    "Balanced": {
+      "caught": 0.5645161290322581,
+      "right": 0.34539473684210525
+    },
+    "Many alerts": {
+      "caught": 0.8387096774193549,
+      "right": 0.25892116182572616
+    }
+  },
+  "best_three_group": {
+    "accuracy": 0.6829389788293898,
+    "baseline_accuracy": 0.6102117061021171,
+    "caught": 0.3521505376344086,
+    "right": 0.6093023255813953
+  }
+}
