@@ -47,21 +47,43 @@
 <figure><a href="images/eda_02_pm25_distribution.png"><img src="images/eda_02_pm25_distribution.png" alt="Most days are clean, but a long tail is not"></a><figcaption><b>Most days are clean, but a long tail is not.</b> Daily fine-particle levels vary continuously: most city-days fall below the World Health Organization guideline of 15 micrograms per cubic meter, but about 17% exceed it, and a few days reach several times that level. Any single line drawn through this spread will separate some days wrongly.</figcaption></figure>
 </section>
 
-<section>
-<h2>Ten Questions to Answer</h2>
-<ol class="q">
-<li>Which large US cities experience the most days with unhealthy air, and what distinguishes them from the cleanest cities?</li>
-<li>How much do temperature and sunshine influence ground-level ozone from one day to the next?</li>
-<li>Do rainy days actually have cleaner air than dry days, and how large is the difference?</li>
-<li>How strongly do windier days reduce the concentration of fine particles?</li>
-<li>How far did the June 2023 wildfire smoke change air quality in cities across the country, and how long did the effect last?</li>
-<li>Do cities with higher levels of fine particles also have higher rates of asthma?</li>
-<li>How closely does the share of adults who smoke track the share of adults living with COPD across US counties?</li>
-<li>Do regions of the country (Northeast, Midwest, South, West) differ in both air quality and respiratory illness, and what could explain the differences?</li>
-<li>Can US cities be grouped into a small number of types that share similar weather, air quality, and health profiles?</li>
-<li>Which weather conditions are the best warning signs that a day will have unhealthy air, and can an air quality category be forecast from weather alone?</li>
-</ol>
+
+<section id="qa">
+<h2>Q&amp;A</h2>
+<p>The ten questions that guided this project are answered below in plain language, using the weather and air quality of 55 US cities on every day of 2023 (20,075 city-days) and the health records of 2,956 US counties. Every question could be answered and none had to be changed. Questions 5 and 10 could be answered only in part, for reasons given in the answers: the records show when and where the air worsened but cannot name the cause, and the weather alone gives only a partial warning.</p>
+
+<h3>1. Which large US cities experience the most days with unhealthy air, and what distinguishes them from the cleanest cities?</h3>
+<p>Riverside, California had the most unhealthy days: 141 days, or 39% of the year. Los Angeles came next (25%), followed by Phoenix (21%), New Orleans (20%) and Las Vegas (18%). At the other end, Honolulu and Anchorage had no unhealthy day at all, and Boise, San Jose, Miami and Portland had only one or two. What sets the worst cities apart is warmth and sunshine. The eight cities with the most unhealthy days had an average daily high of 25.2 C (77 F), against 18.9 C (66 F) for the eight with the fewest, and they were also sunnier. Heat and strong sunshine, combined with traffic and industry, are the common thread.</p>
+
+<h3>2. How much do temperature and sunshine influence ground-level ozone from one day to the next?</h3>
+<p>A great deal. Ozone, the main ingredient of smog, rose steadily with the amount of sunshine: on the dimmest fifth of days the daily peak averaged 67 micrograms per cubic meter, and on the sunniest fifth it averaged 129, nearly twice as much. Temperature told the same story, with 76 on the coolest fifth of days and 128 on the warmest. Sunshine was the stronger of the two influences.</p>
+
+<h3>3. Do rainy days actually have cleaner air than dry days, and how large is the difference?</h3>
+<p>Only slightly. Days with at least one millimeter of rain averaged 10.2 micrograms of fine particles per cubic meter, compared with 10.9 on dry days, which is about 6% lower. The typical (middle) day was 3% cleaner when it rained. Rain washes some particles out of the air, but over a whole day it matters far less than wind or season.</p>
+
+<h3>4. How strongly do windier days reduce the concentration of fine particles?</h3>
+<p>Noticeably. On the calmest third of days (winds below about 10 miles per hour) the average level was 12.1 micrograms per cubic meter, and on the windiest third (above about 13 miles per hour) it was 9.0, which is about 26% lower. Wind mixes the pollution into a larger volume of air and carries it away.</p>
+
+<h3>5. How far did the June 2023 wildfire smoke change air quality in cities across the country, and how long did the effect last?</h3>
+<p>The effect reached far beyond the first cities that made the news. The smoke arrived in two bursts, one in the first ten days of June and one at the end of the month (counted here over June 5 to 9 and June 27 to 30). In those bursts, 21 of the 55 cities rose above twice the World Health Organization daily guideline, and 15 of them did so in both bursts. The first burst peaked in New York City at 64.3 micrograms per cubic meter on June 7, more than four times the guideline. The second was stronger: Pittsburgh reached 78.7, Washington 78.5, Indianapolis 76.5 and Baltimore 73.9. The other 34 cities, mostly in the West and the South, were not reached; Phoenix, for example, stayed below the guideline throughout. Each burst lasted only a few days, but in the affected cities the air was more than double its usual level on a median of 21 days between June 1 and July 15, with the longest unbroken stretch typically about 7 days. One caution: the records show when and where the air got worse, but they cannot name the cause, so the link to the Canadian wildfires rests on the timing and on public reports.</p>
+<figure><a href="images/qa_smoke_two_bursts.png"><img src="images/qa_smoke_two_bursts.png" alt="Two bursts of smoke, June 2023"></a><figcaption><b>Two bursts of smoke, June 2023.</b> The shaded bands mark the two bursts. New York peaked in the first, Chicago and Pittsburgh in the second, while Phoenix, far from the smoke, stayed under the guideline.</figcaption></figure>
+
+<h3>6. Do cities with higher levels of fine particles also have higher rates of asthma?</h3>
+<p>No, not in these numbers. Among the 50 cities with both air and health records, the cleanest third of cities had an asthma rate of 10.0% of adults, the middle third 10.4% and the dirtiest third 10.1%, which is essentially the same. Los Angeles, the city with the highest yearly level of fine particles, had an asthma rate of 9.1%, below the typical city (10.1%), while Detroit had the highest rate (12.3%) and San Jose the lowest (7.9%). This does not show that dirty air is harmless, because asthma depends on many things and one year of air readings cannot capture a lifetime of exposure.</p>
+
+<h3>7. How closely does the share of adults who smoke track the share of adults living with COPD across US counties?</h3>
+<p>Very closely. Among 2,956 counties, the fifth with the fewest smokers (about 11% of adults) had a COPD rate of 6.2%, while the fifth with the most smokers (about 21%) had a COPD rate of 11.1%, which is about 1.8 times as high.</p>
+
+<h3>8. Do regions of the country differ in both air quality and respiratory illness, and what could explain the differences?</h3>
+<p>Yes, but air quality and illness do not move together. The Northeast had the highest average level of fine particles (13.9 micrograms per cubic meter) yet the lowest COPD rate (4.8%), while the Midwest had the highest asthma (10.9%) and COPD (6.7%) rates with a moderate level of particles (11.4). The South (10.6) and the West (9.7) had the cleanest air and middling illness rates. Smoking is a likely explanation: 14.1% of Midwestern adults smoke against 9.6% in the Northeast. One limit applies: the Northeast is represented by only 2 cities here, because Philadelphia and Pittsburgh had no matching county health record.</p>
+
+<h3>9. Can US cities be grouped into a small number of types that share similar weather, air quality, and health profiles?</h3>
+<p>Yes. The 50 cities with both air and health records sorted into four broad types: 15 cool, clean and healthier cities, mostly in the West; 14 warm cities with low pollution but many adults without health insurance; 12 heartland and Deep South cities with a heavy burden of lung disease; and 9 large metropolitan areas with the dirtiest air. Cities of the same type could learn from one another's experience.</p>
+
+<h3>10. Which weather conditions are the best warning signs that a day will have unhealthy air, and can an air quality category be forecast from weather alone?</h3>
+<p>The best warning sign is a hot, very sunny, still summer day. Of the days with a high of at least 30 C (86 F) and very strong sunshine, 36% were unhealthy, against 6% of all other days; when the wind was also calm, 53% were unhealthy, but only 22% when it was windy. Forecasting the exact category from the weather works only partly. The best attempt, which used the weather, the season and the region of the country, was right on about 68 of every 100 days, against 61 for always guessing the most common category, and it caught about 35 of every 100 unhealthy days. A warning can be set to catch more of them, but it then raises more false alarms: set to raise many alerts, one warning caught about 84 of every 100 unhealthy days, yet only 26% of its alerts were right. Weather raises the alarm on the riskiest days, but it cannot be the only guide.</p>
 </section>
+
 
 <section>
 <h2>Sources</h2>

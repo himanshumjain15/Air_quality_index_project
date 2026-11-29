@@ -191,21 +191,7 @@ intro = f"""
      "Daily fine-particle levels vary continuously: most city-days fall below the World Health Organization guideline of 15 micrograms per cubic meter, but about 17% exceed it, and a few days reach several times that level. Any single line drawn through this spread will separate some days wrongly.")}
 </section>
 
-<section>
-<h2>Ten Questions to Answer</h2>
-<ol class="q">
-<li>Which large US cities experience the most days with unhealthy air, and what distinguishes them from the cleanest cities?</li>
-<li>How much do temperature and sunshine influence ground-level ozone from one day to the next?</li>
-<li>Do rainy days actually have cleaner air than dry days, and how large is the difference?</li>
-<li>How strongly do windier days reduce the concentration of fine particles?</li>
-<li>How far did the June 2023 wildfire smoke change air quality in cities across the country, and how long did the effect last?</li>
-<li>Do cities with higher levels of fine particles also have higher rates of asthma?</li>
-<li>How closely does the share of adults who smoke track the share of adults living with COPD across US counties?</li>
-<li>Do regions of the country (Northeast, Midwest, South, West) differ in both air quality and respiratory illness, and what could explain the differences?</li>
-<li>Can US cities be grouped into a small number of types that share similar weather, air quality, and health profiles?</li>
-<li>Which weather conditions are the best warning signs that a day will have unhealthy air, and can an air quality category be forecast from weather alone?</li>
-</ol>
-</section>
+@@QA@@
 
 <section>
 <h2>Sources</h2>
@@ -323,6 +309,11 @@ dataprep = f"""
 <li><a href="{GH}/blob/main/code/01_gather_data.py"><code>01_gather_data.py</code></a> gathers the raw data from the APIs.</li>
 <li><a href="{GH}/blob/main/code/02_clean_eda.py"><code>02_clean_eda.py</code></a> cleans the data and creates the figures.</li>
 <li><a href="{GH}/blob/main/code/03_intro_image.py"><code>03_intro_image.py</code></a> creates the Introduction image.</li>
+<li><a href="{GH}/blob/main/code/04_clustering.py"><code>04_clustering.py</code></a> and <a href="{GH}/blob/main/code/05_pca.py"><code>05_pca.py</code></a> run the clustering and PCA tabs.</li>
+<li><a href="{GH}/blob/main/code/06_naive_bayes_trees.py"><code>06_naive_bayes_trees.py</code></a> runs the Naive Bayes and decision tree tabs.</li>
+<li><a href="{GH}/blob/main/code/07_regression_adaboost.py"><code>07_regression_adaboost.py</code></a> runs the regression and AdaBoost tabs.</li>
+<li><a href="{GH}/blob/main/code/09_gradient_boosting_xgboost.py"><code>09_gradient_boosting_xgboost.py</code></a> runs the gradient boosting and XGBoost tabs and compares every supervised method.</li>
+<li><a href="{GH}/blob/main/code/10_qa_numbers.py"><code>10_qa_numbers.py</code></a> and <a href="{GH}/blob/main/code/08_conclusions_figure.py"><code>08_conclusions_figure.py</code></a> compute the numbers and charts of the Q&amp;A and the Conclusions.</li>
 <li><a href="{GH}/blob/main/code/build_site.py"><code>build_site.py</code></a> generates the website pages.</li>
 </ul>
 <p>The whole repository is at <a href="{GH}">{GH.replace("https://","")}</a>.</p>
@@ -1129,14 +1120,7 @@ adaboost = f"""
 page("adaboost.html", "AdaBoost", adaboost)
 
 # ============================================================================ MODEL TABS (placeholders)
-MODELS = [
-    ("gradientboosting.html", "GradientBoosting", "a later part of the course",
-     "Gradient boosting, which builds trees one after another so that each corrects the errors of the previous ones, to predict PM2.5 or the AQI category.",
-     "daily_city_air_weather_clean.csv"),
-    ("xgboost.html", "XGBoost", "a later part of the course",
-     "XGBoost, an optimized and regularized version of gradient boosting, to predict air quality and compare it with AdaBoost and the other boosting methods.",
-     "daily_city_air_weather_clean.csv"),
-]
+MODELS = []   # every tab now has its own page above
 
 for f, label, module, plan, data in MODELS:
     body = f"""
@@ -1197,14 +1181,409 @@ home = f"""
 <li>Clustering and PCA: <b>complete</b></li>
 <li>Naive Bayes and decision trees: <b>complete</b></li>
 <li>Regression and AdaBoost: <b>complete</b></li>
-<li>GradientBoosting and XGBoost: to come</li>
+<li>GradientBoosting and XGBoost, with a comparison of every supervised method: <b>complete</b></li>
+<li>Conclusions: <b>complete</b></li>
 </ul>
 <h2>Where to start</h2>
 <div class="start">
-<a href="introduction.html"><b>Introduction</b><span>Why air, weather and lung health belong together, plus ten guiding questions</span></a>
+<a href="introduction.html"><b>Introduction</b><span>Why air, weather and lung health belong together, plus ten guiding questions and their answers</span></a>
 <a href="dataprep_eda.html"><b>DataPrep_EDA</b><span>Data sources, APIs, cleaning steps and 16 visualizations</span></a>
-<a href="conclusions.html"><b>Conclusions</b><span>What it all means (coming at the end of the course)</span></a>
+<a href="conclusions.html"><b>Conclusions</b><span>What it all means for everyday life, in plain language</span></a>
 </div>
+"""
+
+# ============================================================================ GRADIENTBOOSTING AND XGBOOST TABS (Module 5)
+GX = json.loads((ROOT / "data" / "clean" / "gb_xgb_results.json").read_text(encoding="utf-8"))
+CODE09 = f"{GH}/blob/main/code/09_gradient_boosting_xgboost.py"
+GM, GSET = GX["models"], GX["settings"]
+ORDER6 = ["Naive Bayes", "Decision tree", "Logistic regression", "AdaBoost", "Gradient boosting", "XGBoost"]
+GBM, XGM, ADM = GM["Gradient boosting"], GM["XGBoost"], GM["AdaBoost"]
+GBC, XGC, XGF = GX["gb_chosen"], GX["xgb_chosen"], GX["xgb_final"]
+GBA = GX["gb_vs_adaboost"]
+XGG = GX["xgb_vs_gb"]
+BVS, BVD = GX["best_vs_second"], GX["best_vs_decision_tree"]
+RANK = GX["ranking_by_accuracy"]
+GBASE = GX["baseline_accuracy"]
+GTOY = GX["gb_toy"]
+XEX, XLEAF = GX["xgb_gain_example"], GX["xgb_leaf_example"]
+GTH = GX["time_holdout"]
+GVAL = GX["xgb_validation_split"]
+
+
+def setting_text(m):
+    s = GSET[m]
+    if m == "Naive Bayes":
+        return f"{s['bins']} bins per input, smoothing {s['alpha']:g}"
+    if m == "Decision tree":
+        return f"depth {s['depth']}"
+    if m == "Logistic regression":
+        return f"C = {s['C']:g}"
+    if m == "AdaBoost":
+        return f"depth-{s['base_depth']} trees, learning rate {s['learning_rate']}, {s['rounds']} rounds"
+    if m == "Gradient boosting":
+        return f"depth {s['depth']}, learning rate {s['learning_rate']}, {s['trees']} trees"
+    return f"depth {s['max_depth']}, learning rate {s['learning_rate']}, lambda {s['reg_lambda']:g}, gamma {s['gamma']:g}, {s['rounds']} rounds (early stopping)"
+
+
+def all_models_table():
+    rows = [f"<tr><td><i>Always answer Moderate (baseline)</i></td><td>-</td><td>{pc(GBASE)}</td><td>-</td><td>0.253</td><td>0%</td><td>-</td></tr>"]
+    for m in sorted(ORDER6, key=lambda k: -GM[k]["accuracy"]):
+        r, ci = GM[m], GX["accuracy_ci95"][m]
+        bold = "<b>" if m == RANK[0] else ""
+        endb = "</b>" if m == RANK[0] else ""
+        rows.append(f"<tr><td>{bold}{m}{endb}</td><td>{setting_text(m)}</td><td>{bold}{pc(r['accuracy'])}{endb}</td><td>{ci[0]:.1f} to {ci[1]:.1f}</td>"
+                    f"<td>{r['macro_f1']:.3f}</td><td>{pc(r['recall']['Unhealthy'], 0)}</td><td>{pc(r['precision']['Unhealthy'], 0)}</td></tr>")
+    return ("<table><tr><th>Method</th><th>Settings chosen by cross-validation</th><th>Accuracy</th><th>95% interval of accuracy (%)</th>"
+            "<th>Macro-F1</th><th>Unhealthy days found</th><th>Alerts that were right</th></tr>" + "".join(rows) + "</table>")
+
+
+def time_table():
+    rows = [f"<tr><td><i>Always answer the most common group of the training months</i></td><td>{pc(GTH['baseline_accuracy'])}</td><td>-</td></tr>"]
+    for m in ORDER6:
+        rows.append(f"<tr><td>{m}</td><td>{pc(GTH[m]['accuracy'])}</td><td>{GTH[m]['macro_f1']:.3f}</td></tr>")
+    return "<table><tr><th>Method</th><th>Accuracy (October to December)</th><th>Macro-F1</th></tr>" + "".join(rows) + "</table>"
+
+
+def gb_grid_table():
+    cell = lambda d, l: "".join(f"{g['cv_accuracy'] * 100:.1f}% at {g['best_trees']} trees" for g in GX["gb_grid"] if g["depth"] == d and g["learning_rate"] == l)
+    return ("<table><tr><th>Tree depth</th>" + "".join(f"<th>Learning rate {l}</th>" for l in [0.05, 0.1, 0.3]) + "</tr>"
+            + "".join(f"<tr><td>depth {d}</td>" + "".join(f"<td>{cell(d, l)}</td>" for l in [0.05, 0.1, 0.3]) + "</tr>" for d in [2, 3, 4]) + "</table>")
+
+
+def xgb_grid_table():
+    best = {}
+    for g in GX["xgb_grid"]:
+        k = (g["max_depth"], g["learning_rate"])
+        if k not in best or g["cv_accuracy"] > best[k]["cv_accuracy"]:
+            best[k] = g
+    t1 = ("<table><tr><th>Tree depth</th>" + "".join(f"<th>Learning rate {l}</th>" for l in [0.05, 0.1, 0.3]) + "</tr>"
+          + "".join(f"<tr><td>depth {d}</td>" + "".join(f"<td>{best[(d, l)]['cv_accuracy'] * 100:.2f}%</td>" for l in [0.05, 0.1, 0.3]) + "</tr>" for d in [3, 4, 6]) + "</table>")
+    reg = {(g["reg_lambda"], g["gamma"]): g for g in GX["xgb_grid"] if g["learning_rate"] == XGC["learning_rate"] and g["max_depth"] == XGC["max_depth"]}
+    t2 = ("<table><tr><th>Regularization</th>" + "".join(f"<th>gamma {gm:g}</th>" for gm in [0.0, 2.0]) + "</tr>"
+          + "".join(f"<tr><td>lambda {lm:g}</td>" + "".join(f"<td>{reg[(lm, gm)]['cv_accuracy'] * 100:.2f}% after about {reg[(lm, gm)]['mean_best_round']:.0f} rounds</td>" for gm in [0.0, 2.0]) + "</tr>" for lm in [1.0, 10.0]) + "</table>")
+    return t1, t2
+
+
+GB_GRID, (XGB_GRID1, XGB_GRID2) = gb_grid_table(), xgb_grid_table()
+GBCH = [g for g in GX["gb_grid"] if g["depth"] == GBC["depth"] and g["learning_rate"] == GBC["learning_rate"]][0]
+GB_IMP = list(GX["gb_importance"].items())
+XG_IMP = list(GX["xgb_importance_gain"].items())
+gtop = lambda imp, n=3: ", ".join(f"{k} ({v * 100:.0f}%)" for k, v in imp[:n])
+
+
+def pfmt(p_):
+    return "< 0.001" if p_ < 0.001 else f"= {p_:.2f}"
+
+
+def groups(imp):
+    d = dict(imp)
+    return {"season": sum(v for k, v in d.items() if k.startswith("season_")), "region": sum(v for k, v in d.items() if k.startswith("region_")),
+            "month": d["month"], "temperature": d["temp_mean"] + d["temp_max"] + d["temp_min"], "wind": d["wind_max"], "sun": d["solar_rad"], "rain": d["precip_mm"]}
+
+
+GBG, XGGR = groups(GB_IMP), groups(XG_IMP)
+EXR = GTOY["example_rows"]
+N_CLOSER = sum(abs(r["residual1"]) < abs(r["residual0"]) for r in EXR)
+BIGGEST = sorted(EXR, key=lambda r: -abs(r["residual0"]))[:2]
+LARGE_OK = all(abs(r["residual1"]) < abs(r["residual0"]) for r in BIGGEST)
+GB_EXAMPLE_TEXT = (f"After one tree, {N_CLOSER} of the {len(EXR)} days shown are closer to the truth. "
+                   + ("The two days with the largest errors are among them. " if LARGE_OK else "")
+                   + "A day that the average already predicted well can be nudged slightly too far, because every day in a leaf receives the same correction, and the later trees repair such cases.")
+GB_IMP_TEXT = (f"Taken together, the three temperature columns hold {GBG['temperature'] * 100:.0f}% of the importance, the month {GBG['month'] * 100:.0f}%, solar radiation {GBG['sun'] * 100:.0f}% "
+               f"and wind {GBG['wind'] * 100:.0f}%, while the four region columns hold {GBG['region'] * 100:.0f}% and the four season columns {GBG['season'] * 100:.0f}%. "
+               "Inputs that carry similar information (the three temperatures, or the month and the season) share their importance, so each single bar understates them.")
+XG_IMP_TEXT = (f"Gain is the share of the total improvement in the objective that comes from splits on each input. The four season columns together hold {XGGR['season'] * 100:.0f}% and the month "
+               f"{XGGR['month'] * 100:.0f}%, the three temperature columns {XGGR['temperature'] * 100:.0f}%, the four region columns {XGGR['region'] * 100:.0f}%, and solar radiation, wind and "
+               "rain much less. The season columns and the month carry the same calendar information, so XGBoost splits its credit between them in a different way than gradient boosting did.")
+top2 = sorted(ORDER6, key=lambda k: -GM[k]["accuracy"])
+BEST_TEXT = (f"<b>{top2[0]}</b> has the highest accuracy ({pc(GM[top2[0]]['accuracy'], 2)}), but its lead over {top2[1]} ({pc(GM[top2[1]]['accuracy'], 2)}) is only "
+             f"<b>{BVS['difference_points']:.2f} percentage points</b>: it was right where {top2[1]} was wrong on {BVS['first_only_correct']} days and wrong where {top2[1]} was right on "
+             f"{BVS['second_only_correct']} days, the test gives p {pfmt(BVS['mcnemar_p'])}, and the 95% bootstrap interval of the difference runs from {BVS['difference_ci95'][0]:+.1f} to "
+             f"{BVS['difference_ci95'][1]:+.1f} points, so the two best methods are statistically <b>tied</b>. Both are clearly ahead of the others. {top2[1]} beats {top2[2]} "
+             f"({pc(GM[top2[2]]['accuracy'], 2)}) by {abs((GM[top2[1]]['accuracy'] - GM[top2[2]]['accuracy']) * 100):.2f} points, and {top2[0]} beats the single decision tree ({pc(GM['Decision tree']['accuracy'], 2)}) by "
+             f"<b>{BVD['difference_points']:.2f} points</b> (p {pfmt(BVD['mcnemar_p'])}, interval {BVD['difference_ci95'][0]:+.1f} to {BVD['difference_ci95'][1]:+.1f}). Against always answering Moderate "
+             f"({pc(GBASE)}), the best method gains {(GM[top2[0]]['accuracy'] - GBASE) * 100:.1f} points. Logistic regression ({pc(GM['Logistic regression']['accuracy'])}) falls below the single tree, "
+             f"and Naive Bayes ({pc(GM['Naive Bayes']['accuracy'])}) is below the baseline in accuracy, although it finds the most Unhealthy days ({pc(GM['Naive Bayes']['recall']['Unhealthy'], 0)}) at the cost of "
+             f"mostly false alarms (only {pc(GM['Naive Bayes']['precision']['Unhealthy'], 0)} of its alerts are right). The ranking by accuracy is {', '.join(top2)}.")
+
+EXROWS = "".join(f"<tr><td>{r['temp_mean']:.1f}</td><td>{r['ozone']:.0f}</td><td>{r['F0']:.0f}</td><td>{r['residual0']:+.0f}</td><td>{r['leaf_value']:+.0f}</td>"
+                 f"<td>{r['F1']:.0f}</td><td>{r['residual1']:+.0f}</td></tr>" for r in GTOY["example_rows"])
+GB_TOY_TABLE = ("<table><tr><th>Mean temperature (C)</th><th>Actual peak ozone</th><th>Start: the average (F0)</th><th>Error left: actual - F0</th>"
+                f"<th>Tree 1 predicts this error as</th><th>New prediction F1 = F0 + {GTOY['learning_rate']} x tree 1</th><th>Error left now</th></tr>" + EXROWS + "</table>")
+XLEAF_ROWS = "".join(f"<tr><td>{nm}</td><td>{v['unhealthy_days']}</td><td>{v['weight_lambda0']:+.2f}</td><td>{v['weight_lambda1']:+.2f}</td><td>{v['weight_lambda10']:+.2f}</td></tr>" for nm, v in XLEAF.items())
+XLEAF_TABLE = ("<table><tr><th>Leaf (hot, sunny days)</th><th>Unhealthy days in it</th><th>Leaf weight, lambda = 0</th><th>lambda = 1</th><th>lambda = 10</th></tr>" + XLEAF_ROWS + "</table>")
+
+GB_DATA_LINKS = f"""<ul>
+<li><a href="{CLEANLINK}ada_dataset.csv">ada_dataset.csv</a>: the full labeled sample with the text columns (season, region) before encoding</li>
+<li><a href="{CLEANLINK}gb_xgb_train_onehot.csv">gb_xgb_train_onehot.csv</a> and <a href="{CLEANLINK}gb_xgb_test_onehot.csv">gb_xgb_test_onehot.csv</a>: the encoded training and testing sets</li>
+<li><a href="{CLEANLINK}daily_city_air_weather_clean.csv">daily_city_air_weather_clean.csv</a>: the cleaned daily table the sample comes from</li>
+<li>Raw data: <a href="{RAWLINK}openmeteo_weather_daily_raw.csv">daily weather</a>, <a href="{RAWLINK}openmeteo_air_quality_hourly_raw.csv">hourly air quality</a> and <a href="{RAWLINK}cities_reference.csv">city locations</a></li>
+</ul>"""
+
+SAME_DATA_TEXT = f"""<p>The labels, the inputs and the split are <b>the same as on the AdaBoost tab</b>, so the results of the boosting methods can be compared directly. Supervised modeling needs <b>labeled data</b>, meaning that every row carries its correct answer. The label is the AQI group of the day (Good, Moderate, or Unhealthy, meaning an AQI of 101 or more), and all {NR['n_rows']:,} city-days have one. The rows were split at random into a <b>training set</b> ({GX['split']['train_rows']:,} rows), used to build the model, and a <b>testing set</b> ({GX['split']['test_rows']:,} rows), used only once to grade it. The two sets are <b>disjoint</b>: every row has an identifier, and the code verified that the sets share <b>{GX['split']['overlap_rows']} rows</b>. They must be disjoint because a model graded on days it has already seen is graded on memory, and its accuracy would look better than it really is. The split was stratified, so each set has the same share of Good, Moderate and Unhealthy days ({pc(NR['label_share']['Good'], 0)}, {pc(NR['label_share']['Moderate'], 0)} and {pc(NR['label_share']['Unhealthy'], 0)}).</p>
+<p><b>Columns used.</b> Seven inputs are already numbers: mean, maximum and minimum temperature, precipitation, maximum wind speed, solar radiation and the month. Two inputs are text: <b>season</b> (four values) and <b>region</b> (the four US Census regions). No pollutant or AQI column is used, because the label is computed from them. <b>Categorical columns</b> were turned into numbers by <b>one-hot encoding</b>: each category became its own 0/1 column, so that a winter day in the West has a 1 in <code>season_Winter</code> and in <code>region_West</code> and a 0 in the other six columns. The two text columns became eight number columns, and the inputs total {len(GX['columns'])}. Only the training set decided which columns exist, and the testing set was encoded in the same way. Trees need no scaling, so the numbers were kept in their original units.</p>"""
+
+# ---------------------------------------------------------------- GRADIENT BOOSTING PAGE
+gradientboosting = f"""
+<h1>GradientBoosting</h1>
+<p class="sub">Can a running sum of small trees, each aimed at the errors left so far, beat AdaBoost?</p>
+<p>This tab applies gradient boosting to the same labeled city-days, the same AQI groups and the same training and testing split as the AdaBoost tab, and compares the two. It is organized into Overview, Data Prep, Code, Results and Conclusions.</p>
+
+<section>
+<h2>Overview</h2>
+<h3>A model built as a running sum of small trees</h3>
+<p><b>Gradient boosting</b> builds its prediction one small tree at a time, and the finished model is a <b>running sum</b>: F<sub>M</sub>(x) = F<sub>0</sub>(x) + &nu; h<sub>1</sub>(x) + &nu; h<sub>2</sub>(x) + ... + &nu; h<sub>M</sub>(x). The starting value F<sub>0</sub> is a constant (for numbers it is the average of the target, and for classes it is the overall log-odds of each class). In every round the procedure does three things. First, it measures how wrong the current sum is for each training day. Second, it fits a new small tree h<sub>m</sub> to those errors, so that the tree learns where the current sum is too low or too high. Third, it adds a fraction of that tree to the sum. Each tree is therefore a correction to everything that came before it, and the prediction improves step by step.</p>
+<h3>Why the trees are fitted to the negative gradient of the loss</h3>
+<p>The errors are measured with a <b>loss function</b> L(y, F), which says how costly a prediction F is when the truth is y. Gradient boosting performs a kind of gradient descent in which the thing being moved is the prediction itself: the direction that lowers the loss fastest is the <b>negative gradient</b> r = -dL/dF, evaluated at the current prediction of each training day, and the new tree is fitted to these values. For the <b>squared-error loss</b> L = 1/2 (y - F)<sup>2</sup>, the negative gradient is exactly y - F, the <b>ordinary residual</b> (actual minus predicted), so each tree is fitted to what the sum has missed. For classification with the <b>log loss</b>, the negative gradient of each class is y - p, the difference between the true 0/1 answer and the current predicted probability, and each round fits one tree per class (three trees per round for the three AQI groups). The same recipe therefore works for any loss that can be differentiated.</p>
+{fig("gb_00b_loss_gradient.png", "The negative gradient for two losses",
+     "For squared error (left) the negative gradient of the loss is the ordinary residual, a straight line that is large when the prediction is far off. For the log loss used in classification (right) it is the true 0/1 answer minus the predicted probability, which is large when the model is confidently wrong and near zero when it is right.")}
+<h3>A small example with real days</h3>
+<p>The example below fits peak ozone from the mean temperature on {GTOY['fit_points']} real days, with trees of depth {GTOY['tree_depth']} and a learning rate of {GTOY['learning_rate']}. The sum starts at the average ozone. Tree 1 is fitted to the errors left by that average (actual minus the average), and a fraction ({GTOY['learning_rate']}) of its answer is added. {GB_EXAMPLE_TEXT}</p>
+{GB_TOY_TABLE}
+{fig("gb_00a_running_sum.png", "Gradient boosting as a running sum of small trees",
+     f"The top row shows the sum after 0, 1, 5 and 50 trees (red) on top of the days (gray), and the bottom row shows the errors that remain (blue) with the next tree that will be added (orange). The typical error on days that were not used to build the sum falls from {GTOY['rmse_holdout']['0']:.1f} with the average alone to {GTOY['rmse_holdout']['1']:.1f} after one tree and {GTOY['rmse_holdout']['5']:.1f} after five, but rises again to {GTOY['rmse_holdout']['50']:.1f} after fifty, when the jagged red line shows the sum chasing the scatter of these 300 days: this is overfitting.")}
+<h3>The learning rate and why too many trees overfit</h3>
+<p>The <b>learning rate</b> &nu; scales every tree before it is added. A small value (0.05) means that each tree changes the prediction only a little, so many trees are needed but each step is cautious and the final fit is smoother. A large value (0.3) moves quickly, and also fits the quirks of the training days quickly. <b>Too many trees can overfit</b>: every new tree is fitted to the errors that remain on the training days, and after the real pattern has been learned, what remains is mostly noise, which the later trees memorize. The loss on the training days therefore keeps falling as trees are added, while the loss on days that were not used for training stops improving and then rises. This is why the number of trees must be chosen on a validation set, and why the depth of the trees and the learning rate are tuned together with it (see the Results section).</p>
+<p><b>Compared with AdaBoost.</b> AdaBoost also adds trees one after another, but it reweights the training days and takes a vote, whereas gradient boosting fits each tree to the residuals of a loss function and takes a sum. AdaBoost can be seen as gradient boosting with a particular loss (the exponential loss), and gradient boosting is more flexible because it can use other losses and other settings such as subsampling of the rows.</p>
+</section>
+
+<section>
+<h2>Data Prep</h2>
+{SAME_DATA_TEXT}
+{fig("gb_01_data_sample.png", "A sample of the data", "Each row is a day with its numeric weather, the two text columns (season and region, orange) and the label (orange). The text columns have to become numbers before the classifier can use them.")}
+{fig("gb_02_onehot_step.png", "The one-hot step on six real days",
+     "Each row of the left table (words) becomes the row on the right, where exactly one season column and exactly one region column hold a 1 (highlighted).")}
+<div class="figrow">
+{fig("gb_03_train_sample.png", "Training set", f"The first rows of the {GX['split']['train_rows']:,}-day training set after encoding, used to build the model.", True)}
+{fig("gb_04_test_sample.png", "Testing set", f"The first rows of the {GX['split']['test_rows']:,}-day testing set after encoding, used only to grade the final model.", True)}
+</div>
+{GB_DATA_LINKS}
+</section>
+
+<section>
+<h2>Code</h2>
+<p>The analysis is written in <b>Python</b> with <code>pandas</code>, <code>numpy</code>, <code>scikit-learn</code> (<code>GradientBoostingClassifier</code>, whose <code>staged_predict_proba</code> gives the prediction after every tree), <code>joblib</code>, <code>scipy</code>, <code>matplotlib</code> and <code>seaborn</code>. Every tree was built on a random 80% of the training rows (stochastic gradient boosting), which usually helps against overfitting.</p>
+<ul>
+<li><a href="{CODE09}"><code>09_gradient_boosting_xgboost.py</code></a> on GitHub: encodes the data, tunes gradient boosting by cross-validation, fits the final model, compares it with AdaBoost and draws every figure on this tab (the same script also produces the XGBoost tab)</li>
+<li><a href="{CLEANLINK}gb_xgb_results.json">gb_xgb_results.json</a>: every number quoted on this tab</li>
+</ul>
+</section>
+
+<section>
+<h2>Results</h2>
+<h3>Tuning, and how the validation error changes as trees are added</h3>
+<p>Three settings were tuned together with <b>5-fold cross-validation inside the training set</b>: the learning rate (0.05, 0.1 or 0.3), the depth of the trees (2, 3 or 4) and the number of trees (up to {GBC['max_trees_searched']}). After every tree, the accuracy and the log loss were measured on the validation part of each fold and averaged. The testing set played no part in any choice; it was used once, for the final comparison.</p>
+{GB_GRID}
+{fig("gb_05_validation_curves.png", "How the validation error changes as trees are added",
+     f"The left panel shows validation accuracy for three learning rates, the right panel shows validation accuracy for three tree depths, and the middle panel shows the loss: solid lines are validation (days held out) and dashed lines are training. Training loss keeps falling with every tree, while validation loss reaches its lowest point and then rises, the sign of overfitting.")}
+<p>The best setting was <b>trees of depth {GBC['depth']}, a learning rate of {GBC['learning_rate']}, and {GBC['trees']} trees</b>, with a cross-validated accuracy of {pc(GBC['cv_accuracy'], 2)} (the dotted line, {pc(GBASE)}, is the accuracy of always answering Moderate). The loss curve shows the overfitting directly: for this setting the validation loss was lowest at {GBCH['best_trees_by_logloss']} trees ({GBCH['min_validation_logloss']:.3f}) and had risen to {GBCH['final_validation_logloss']:.3f} by {GBC['max_trees_searched']} trees, while the training loss kept falling to {GBCH['final_training_logloss']:.3f}. The accuracy curves are flatter than the loss curves, so the best number of trees by accuracy ({GBC['trees']}) is not the same as the best number by loss ({GBCH['best_trees_by_logloss']}). Deeper trees and a higher learning rate both reach their best point sooner. Depth 4 was the deepest tried and was the best, so slightly deeper trees might do a little better.</p>
+{fig("gb_06_grid.png", "The grid of settings searched", "Each cell shows the best cross-validated accuracy and the number of trees at which it was reached.", True)}
+<h3>Final results on the testing set</h3>
+<p>The chosen model was fitted once on the whole training set and graded on the testing set: <b>accuracy {pc(GBM['accuracy'])}</b> and macro-F1 {GBM['macro_f1']:.3f}. It finds {pc(GBM['recall']['Unhealthy'], 1)} of the Unhealthy days ({GBM['confusion'][2][2]} of {sum(GBM['confusion'][2])}) and is right {pc(GBM['precision']['Unhealthy'], 0)} of the time when it predicts Unhealthy.</p>
+{fig("gb_07_confusion_matrices.png", "Confusion matrices of gradient boosting and AdaBoost",
+     "Rows are the true group and columns are the predicted group, so the diagonal holds the correct answers. Both methods answer Moderate for most days and find only a minority of the Unhealthy days.")}
+<h3>Gradient boosting versus AdaBoost (Part 4)</h3>
+<table>
+<tr><th>Method</th><th>Accuracy</th><th>Macro-F1</th><th>Unhealthy days found</th><th>Alerts that were right</th></tr>
+<tr><td><i>Always answer Moderate</i></td><td>{pc(GBASE)}</td><td>0.253</td><td>0%</td><td>-</td></tr>
+<tr><td>AdaBoost (depth-{GSET['AdaBoost']['base_depth']} trees, {GSET['AdaBoost']['rounds']} rounds)</td><td>{pc(ADM['accuracy'], 2)}</td><td>{ADM['macro_f1']:.3f}</td><td>{pc(ADM['recall']['Unhealthy'], 0)}</td><td>{pc(ADM['precision']['Unhealthy'], 0)}</td></tr>
+<tr><td>Gradient boosting (depth {GBC['depth']}, {GBC['trees']} trees)</td><td>{pc(GBM['accuracy'], 2)}</td><td>{GBM['macro_f1']:.3f}</td><td>{pc(GBM['recall']['Unhealthy'], 0)}</td><td>{pc(GBM['precision']['Unhealthy'], 0)}</td></tr>
+</table>
+<p>{'Gradient boosting' if GBA['difference_points'] > 0 else 'AdaBoost'} is ahead by <b>{abs(GBA['difference_points']):.2f} percentage points</b> of accuracy. On the testing set, gradient boosting was right where AdaBoost was wrong on {GBA['first_only_correct']} days, and AdaBoost was right where gradient boosting was wrong on {GBA['second_only_correct']} days. A paired significance test (McNemar's exact test) gives p {pfmt(GBA['mcnemar_p'])}, and the 95% bootstrap interval of the difference runs from {GBA['difference_ci95'][0]:+.1f} to {GBA['difference_ci95'][1]:+.1f} points, so the two methods are {'statistically different' if GBA['mcnemar_p'] < 0.05 else 'statistically <b>tied</b>'}.</p>
+{fig("gb_08_importance.png", "Which inputs the gradient boosting relies on", GB_IMP_TEXT, True)}
+<p>In the harder time-based test (fit on January to September, test on October to December), gradient boosting reached {pc(GTH['Gradient boosting']['accuracy'])} accuracy against {pc(GTH['AdaBoost']['accuracy'])} for AdaBoost, with {pc(GTH['baseline_accuracy'])} for always answering the training period's most common group.</p>
+</section>
+
+<section>
+<h2>Conclusions</h2>
+@@GBCONCL@@
+</section>
+"""
+
+# ---------------------------------------------------------------- XGBOOST PAGE
+xgboost_page = f"""
+<h1>XGBoost</h1>
+<p class="sub">What does a regularized, early-stopping version of gradient boosting add?</p>
+<p>This tab applies XGBoost to the same labeled city-days, the same AQI groups and the same training and testing split as the earlier supervised tabs, and ends with one table that compares every supervised method of this project on the same testing set. It is organized into Overview, Data Prep, Code, Results and Conclusions.</p>
+
+<section>
+<h2>Overview</h2>
+<p><b>XGBoost</b> (extreme gradient boosting) is gradient boosting with several additions that make it more accurate, faster and harder to overfit. It still builds a running sum of small trees, each fitted to what the earlier trees missed (see the GradientBoosting tab), but it changes how a tree is chosen and when to stop.</p>
+<h3>The regularized objective</h3>
+<p>Plain gradient boosting minimizes only the loss. XGBoost minimizes <b>loss plus a penalty on the complexity of every tree</b>: Objective = &Sigma; L(y<sub>i</sub>, prediction<sub>i</sub>) + &Sigma;<sub>trees</sub> &Omega;(tree), with &Omega;(tree) = &gamma; T + 1/2 &lambda; &Sigma;<sub>j</sub> w<sub>j</sub><sup>2</sup>. Here T is the <b>number of leaves</b> of the tree, w<sub>j</sub> is the <b>weight</b> (the value added to the prediction) of leaf j, &gamma; (gamma) is the price of each extra leaf, and &lambda; (lambda) is the penalty on large leaf weights. A tree that is large, or that makes big jumps based on a few days, is therefore expensive, and the algorithm will only build it if the loss falls by more than the cost.</p>
+<p>XGBoost also looks at the <b>curvature</b> of the loss, and not just its slope. For the days in a leaf, let G be the sum of the first derivatives (gradients) of the loss and H the sum of the second derivatives. The best weight of the leaf is then <b>w* = -G / (H + &lambda;)</b>, and a candidate split of a node into a left part L and a right part R is scored by <b>Gain = 1/2 [ G<sub>L</sub><sup>2</sup>/(H<sub>L</sub> + &lambda;) + G<sub>R</sub><sup>2</sup>/(H<sub>R</sub> + &lambda;) - (G<sub>L</sub> + G<sub>R</sub>)<sup>2</sup>/(H<sub>L</sub> + H<sub>R</sub> + &lambda;) ] - &gamma;</b>. A split is made only if its gain is positive, so &gamma; acts as a pruning threshold, and &lambda; shrinks both the leaf weights and the gains of splits that rest on few days.</p>
+<p>The figures below use real training days in the very first round, for the yes/no question "is the day Unhealthy?", where the starting probability is the overall share of unhealthy days ({XEX['base_probability'] * 100:.1f}%). Of all the questions of the form "is the maximum temperature at most this value?", the best one is "at most {XEX['best_threshold_temp_max']:.1f} C", with a gain of {XEX['max_gain_lambda1']:,.0f} when &lambda; = 1. Raising &lambda; to 1,000 lowers the best gain to {XEX['gain_lambda_1000']:,.0f}, and to 5,000 to {XEX['gain_lambda_5000']:,.0f}, and any &gamma; larger than the best gain would reject the split altogether.</p>
+{fig("xgb_00a_gain_curves.png", "How lambda and gamma change which splits XGBoost accepts",
+     "Each curve scores every possible question about the maximum temperature (the gain of the split), for three values of lambda. A larger lambda lowers every gain, and the dotted and dashed lines show the price gamma of an extra leaf: a split whose gain falls below the line is not made.")}
+<p>The second figure shows what the penalty on large leaf weights does. Take the hot, sunny days (a high of at least 30 C and strong sunshine). A leaf that holds hundreds of such days barely changes when &lambda; grows, because its H is large, whereas a leaf with only a handful of days, where one unlucky day can swing the weight, is pulled strongly toward zero. The regularization therefore protects the model against leaves built on very few days.</p>
+{XLEAF_TABLE}
+{fig("xgb_00b_leaf_shrinkage.png", "Lambda shrinks the weights of small leaves the most",
+     "The weight of a leaf is -G / (H + lambda). A large leaf (blue) keeps almost the same weight for any lambda, while a small leaf (orange) and a tiny leaf (red) are shrunk strongly toward zero.", True)}
+<h3>Early stopping</h3>
+<p>XGBoost can watch a <b>validation set</b>, a part of the training days that is not used to build the trees, and evaluate it after every round. <b>Early stopping</b> ends the training when the validation loss has not improved for a set number of rounds (here {XGC['early_stopping_rounds']}), and keeps the round with the best validation loss. This chooses the number of trees automatically and prevents the overfitting in which the training loss keeps falling while the validation loss turns upward. Other additions that XGBoost brings are shrinkage (the learning rate), sampling a share of the rows and the columns for every tree (here 80% of each), and a fast histogram-based search for splits.</p>
+{fig("xgb_00c_early_stopping.png", "Early stopping in the final fit",
+     f"Training loss (blue) keeps falling, while the loss on the validation rows (red) is lowest at round {XGF['best_round']} and does not improve afterwards. Training stopped {XGC['early_stopping_rounds']} rounds later, after {XGF['rounds_run']} rounds, and the model of round {XGF['best_round']} was kept.")}
+</section>
+
+<section>
+<h2>Data Prep</h2>
+{SAME_DATA_TEXT}
+<p><b>XGBoost needs numbers.</b> The one-hot step above is therefore applied before the model sees the data, and it is shown below. The label was also turned into numbers (Good = 0, Moderate = 1, Unhealthy = 2), because the XGBoost classifier expects integer classes. For early stopping, a <b>validation set</b> was set aside: {GVAL['validation_rows']:,} of the {GX['split']['train_rows']:,} training rows (15%), chosen at random and stratified. The validation rows are disjoint from the {GVAL['fit_rows']:,} rows that build the trees (the code verified {GVAL['overlap_rows']} shared rows) and from the testing set, which stays untouched.</p>
+{fig("xgb_01_data_sample.png", "A sample of the data", "Each row is a day with its numeric weather, the two text columns (season and region, orange) and the label (orange).")}
+{fig("xgb_02_onehot_step.png", "Categorical columns turned into numbers",
+     "Each row of the left table (words) becomes the row on the right, where exactly one season column and exactly one region column hold a 1 (highlighted). This is the form XGBoost can read.")}
+<div class="figrow">
+{fig("xgb_03_train_sample.png", "Training set", f"The first rows of the {GX['split']['train_rows']:,}-day training set after encoding.", True)}
+{fig("xgb_04_test_sample.png", "Testing set", f"The first rows of the {GX['split']['test_rows']:,}-day testing set after encoding, used only to grade the final models.", True)}
+</div>
+{GB_DATA_LINKS}
+</section>
+
+<section>
+<h2>Code</h2>
+<p>The analysis is written in <b>Python</b> with the <code>xgboost</code> package (version {GX['versions']['xgboost']}, <code>XGBClassifier</code> with the multi-class softmax objective, an evaluation set and <code>early_stopping_rounds</code>), together with <code>pandas</code>, <code>numpy</code>, <code>scikit-learn</code> (cross-validation and the other methods in the comparison), <code>joblib</code>, <code>scipy</code>, <code>matplotlib</code> and <code>seaborn</code>.</p>
+<ul>
+<li><a href="{CODE09}"><code>09_gradient_boosting_xgboost.py</code></a> on GitHub: tunes XGBoost, fits the final model with early stopping on the validation set, refits the other five methods on the same inputs and draws every figure on this tab</li>
+<li><a href="{CLEANLINK}gb_xgb_results.json">gb_xgb_results.json</a>: every number quoted on this tab</li>
+</ul>
+</section>
+
+<section>
+<h2>Results</h2>
+<h3>Tuning, and how the validation accuracy changes</h3>
+<p>Four settings were tuned with <b>5-fold cross-validation inside the training set</b>, and in every fold early stopping watched that fold's validation part: the learning rate (0.05, 0.1 or 0.3), the depth of the trees (3, 4 or 6), the penalty &lambda; on leaf weights (1 or 10) and the price &gamma; of an extra leaf (0 or 2), which gives 36 settings, each tried on five folds.</p>
+{XGB_GRID1}
+<p>Each cell of the first table is the best result among the four regularization settings. The second table shows the regularization settings for the best learning rate and depth.</p>
+{XGB_GRID2}
+{fig("xgb_05_validation_curves.png", "How validation accuracy and loss change as rounds are added",
+     f"Each curve is the average of the five validation folds for one learning rate (depth {XGC['max_depth']}, lambda {XGC['reg_lambda']:g}, gamma {XGC['gamma']:g}), the dots mark the best round, and every curve ends where early stopping fired. A small learning rate climbs slowly and needs many more rounds, while a large one peaks early and then stops improving.")}
+{fig("xgb_06_grid.png", "The settings searched", "The left panel compares learning rates and depths, and the right panel compares the two regularization settings. Moving between settings changes the validation accuracy by about a point, so the result does not depend on a fine choice of any one setting.")}
+<p>The best setting was a <b>learning rate of {XGC['learning_rate']}, trees of depth {XGC['max_depth']}, &lambda; = {XGC['reg_lambda']:g} and &gamma; = {XGC['gamma']:g}</b>, with a cross-validated accuracy of {pc(XGC['cv_accuracy'], 2)}. The smallest learning rate and the deepest trees that were tried came out best, which means the best settings lie at the edge of the grid, and values slightly beyond it might do a little better.</p>
+<h3>Final results on the testing set</h3>
+<p>With these settings, the final model was fitted on {GVAL['fit_rows']:,} training rows and stopped early on the {GVAL['validation_rows']:,} validation rows: the best round was <b>round {XGF['best_round']}</b> (validation accuracy {pc(XGF['validation_accuracy_at_best'])}), and the training stopped {XGC['early_stopping_rounds']} rounds later. On the testing set it reached <b>accuracy {pc(XGM['accuracy'])}</b> and macro-F1 {XGM['macro_f1']:.3f}. It finds {pc(XGM['recall']['Unhealthy'], 1)} of the Unhealthy days ({XGM['confusion'][2][2]} of {sum(XGM['confusion'][2])}) and is right {pc(XGM['precision']['Unhealthy'], 0)} of the time when it predicts Unhealthy.</p>
+{fig("xgb_07_confusion_matrix.png", "Confusion matrix of XGBoost on the testing set", "Rows are the true group and columns are the predicted group, so the diagonal holds the correct answers.", True)}
+{fig("xgb_08_importance.png", "Feature importance of XGBoost", XG_IMP_TEXT, True)}
+<h3>Every supervised method on the same testing set</h3>
+<p>All six supervised methods of this project were refitted on the <b>same 15 inputs</b> and graded on the <b>same {GX['split']['test_rows']:,} testing days</b>, each with its own settings chosen by cross-validation on the training set (Naive Bayes and the decision tree therefore differ slightly from the weather-only versions on their own tabs, and the logistic regression is the three-group version, whereas Part 4 used the yes/no version). The table is sorted by accuracy.</p>
+{all_models_table()}
+{fig("xgb_09_all_models.png", "All six supervised methods side by side", "Accuracy, macro-F1 and the share of Unhealthy days found, on the same testing set. The dotted line is the accuracy of always answering Moderate; the differences among the better methods are small.")}
+<p><b>Which did best, and by how much?</b> {BEST_TEXT}</p>
+<p>The harder, time-based test (fit on {GX['time_holdout_rows']['train']:,} days from January to September, grade on {GX['time_holdout_rows']['test']:,} days from October to December) is tougher on every method, because the mix of groups in autumn is different and the models learned mostly from the warm months:</p>
+{time_table()}
+</section>
+
+<section>
+<h2>Conclusions</h2>
+@@XGCONCL@@
+</section>
+"""
+
+GB_CONCL = f"""<p><b>Gradient boosting is clearly better than AdaBoost on these days.</b> It is right on {pc(GBM['accuracy'])} of the testing days against {pc(ADM['accuracy'])}, a gain of {GBA['difference_points']:.1f} points that the paired test confirms (p {pfmt(GBA['mcnemar_p'])}, interval {GBA['difference_ci95'][0]:+.1f} to {GBA['difference_ci95'][1]:+.1f}), and it finds {pc(GBM['recall']['Unhealthy'], 0)} of the Unhealthy days against {pc(ADM['recall']['Unhealthy'], 0)}. Fitting each tree to the residuals of the loss, with the learning rate and the tree depth tuned together, extracts more from the same inputs than reweighting the days.</p>
+<p><b>The number of trees is a real choice.</b> Validation accuracy rises quickly in the first trees and then levels off, while the training loss keeps falling, so a model with too many trees fits the training days better and the new days worse. A high learning rate reaches its best point in a few dozen trees and then deteriorates, whereas a low learning rate needs several hundred. The best setting used {GBC['trees']} trees of depth {GBC['depth']} at a learning rate of {GBC['learning_rate']}.</p>
+<p><b>The inputs it relies on agree with the earlier tabs.</b> The maximum temperature, the month, the solar radiation and the wind speed carry most of the importance, and the region and season columns add little on top of the weather. Hot, sunny and calm days are therefore the ones it flags as unhealthy.</p>
+<p><b>Limits.</b> Even the better method is right on about two days in three, and it finds only {pc(GBM['recall']['Unhealthy'], 0)} of the Unhealthy days. In the time-based test (autumn after a spring and summer of training) it reaches {pc(GTH['Gradient boosting']['accuracy'])} against {pc(GTH['baseline_accuracy'])} for the baseline, which shows how much of the skill depends on the season it learned from. The best settings sat at the edge of the grid, so a slightly wider search might add a little.</p>"""
+
+XG_CONCL = f"""<p><b>XGBoost has the highest accuracy, but it is tied with plain gradient boosting.</b> It is right on {pc(XGM['accuracy'])} of the testing days against {pc(GBM['accuracy'])}, a difference of {XGG['difference_points']:.2f} points that is within chance (p {pfmt(XGG['mcnemar_p'])}). The regularized objective and early stopping did not lift the accuracy in a way that can be told apart from noise. They did remove a decision: early stopping picked the number of rounds ({XGF['best_round']}) automatically, and the penalties on leaves and leaf weights make the result steadier.</p>
+<p><b>The boosting methods are the clear winners among the six.</b> XGBoost beats the single decision tree by {BVD['difference_points']:.1f} points, and both gradient boosting and XGBoost beat AdaBoost, logistic regression and Naive Bayes. All of them except Naive Bayes beat always answering Moderate, but the best gains only {(XGM['accuracy'] - GBASE) * 100:.1f} points over it. The most elaborate method is therefore only a few points better than a single readable tree, which is a useful reminder that the inputs, and not the algorithm, set the limit.</p>
+<p><b>What it relies on.</b> The calendar (the season columns and the month) and the temperature carry most of the gain, and the region columns add a moderate share. This matches the earlier findings: unhealthy air in these cities is mostly a hot-season, sunny-weather event.</p>
+<p><b>Limits.</b> The best method finds {pc(XGM['recall']['Unhealthy'], 0)} of the Unhealthy days and is right {pc(XGM['precision']['Unhealthy'], 0)} of the time when it says a day will be unhealthy, so it cannot serve as a stand-alone warning. In the time-based test it reaches {pc(GTH['XGBoost']['accuracy'])} against {pc(GTH['baseline_accuracy'])} for the baseline. A wider search of the settings, more years of days, and inputs that describe traffic, industry and distant smoke would be the natural next steps.</p>"""
+
+
+gradientboosting = gradientboosting.replace("@@GBCONCL@@", GB_CONCL)
+xgboost_page = xgboost_page.replace("@@XGCONCL@@", XG_CONCL)
+page("gradientboosting.html", "GradientBoosting", gradientboosting)
+page("xgboost.html", "XGBoost", xgboost_page)
+
+
+# ============================================================================ Q&A (answers to the ten questions, Introduction)
+QN = json.loads((ROOT / "data" / "clean" / "qa_numbers.json").read_text(encoding="utf-8"))
+GX = json.loads((ROOT / "data" / "clean" / "gb_xgb_results.json").read_text(encoding="utf-8"))
+Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10 = (QN[k] for k in ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10"])
+BESTM = GX["models"][GX["ranking_by_accuracy"][0]]
+NB_BIN = pick(RA["nb_binary"], "Naive Bayes, default")
+mph = lambda kmh: kmh / 1.609
+f_ = lambda c: c * 9 / 5 + 32
+_t = [f"{t['city']} ({pc(t['share'], 0)})" for t in Q1["top"][2:5]]
+top = f"{_t[0]}, {_t[1]} and {_t[2]}"
+sizes = {k: Q9["sizes"][k] for k in ["0", "1", "2", "3"]}
+q_regions = Q8
+
+QA_HTML = f"""
+<section id="qa">
+<h2>Q&amp;A</h2>
+<p>The ten questions that guided this project are answered below in plain language, using the weather and air quality of 55 US cities on every day of 2023 ({QN['days']:,} city-days) and the health records of {Q7['counties']:,} US counties. Every question could be answered and none had to be changed. Questions 5 and 10 could be answered only in part, for reasons given in the answers: the records show when and where the air worsened but cannot name the cause, and the weather alone gives only a partial warning.</p>
+
+<h3>1. Which large US cities experience the most days with unhealthy air, and what distinguishes them from the cleanest cities?</h3>
+<p>Riverside, California had the most unhealthy days: {Q1['top'][0]['days']} days, or {pc(Q1['top'][0]['share'], 0)} of the year. Los Angeles came next ({pc(Q1['top'][1]['share'], 0)}), followed by {top}. At the other end, Honolulu and Anchorage had no unhealthy day at all, and Boise, San Jose, Miami and Portland had only one or two. What sets the worst cities apart is warmth and sunshine. The eight cities with the most unhealthy days had an average daily high of {Q1['top8_mean_high_temp_c']:.1f} C ({f_(Q1['top8_mean_high_temp_c']):.0f} F), against {Q1['bottom8_mean_high_temp_c']:.1f} C ({f_(Q1['bottom8_mean_high_temp_c']):.0f} F) for the eight with the fewest, and they were also sunnier. Heat and strong sunshine, combined with traffic and industry, are the common thread.</p>
+
+<h3>2. How much do temperature and sunshine influence ground-level ozone from one day to the next?</h3>
+<p>A great deal. Ozone, the main ingredient of smog, rose steadily with the amount of sunshine: on the dimmest fifth of days the daily peak averaged {Q2['ozone_by_sun_quintile'][0]:.0f} micrograms per cubic meter, and on the sunniest fifth it averaged {Q2['ozone_by_sun_quintile'][4]:.0f}, nearly twice as much. Temperature told the same story, with {Q2['ozone_by_temp_quintile'][0]:.0f} on the coolest fifth of days and {Q2['ozone_by_temp_quintile'][4]:.0f} on the warmest. Sunshine was the stronger of the two influences.</p>
+
+<h3>3. Do rainy days actually have cleaner air than dry days, and how large is the difference?</h3>
+<p>Only slightly. Days with at least one millimeter of rain averaged {Q3['rain_mean']:.1f} micrograms of fine particles per cubic meter, compared with {Q3['dry_mean']:.1f} on dry days, which is about {(1 - Q3['rain_mean'] / Q3['dry_mean']) * 100:.0f}% lower. The typical (middle) day was {(1 - Q3['rain_median'] / Q3['dry_median']) * 100:.0f}% cleaner when it rained. Rain washes some particles out of the air, but over a whole day it matters far less than wind or season.</p>
+
+<h3>4. How strongly do windier days reduce the concentration of fine particles?</h3>
+<p>Noticeably. On the calmest third of days (winds below about {mph(Q4['calm_cut_kmh']):.0f} miles per hour) the average level was {Q4['calm_mean']:.1f} micrograms per cubic meter, and on the windiest third (above about {mph(Q4['windy_cut_kmh']):.0f} miles per hour) it was {Q4['windy_mean']:.1f}, which is about {(1 - Q4['windy_mean'] / Q4['calm_mean']) * 100:.0f}% lower. Wind mixes the pollution into a larger volume of air and carries it away.</p>
+
+<h3>5. How far did the June 2023 wildfire smoke change air quality in cities across the country, and how long did the effect last?</h3>
+<p>The effect reached far beyond the first cities that made the news. The smoke arrived in two bursts, one in the first ten days of June and one at the end of the month (counted here over June 5 to 9 and June 27 to 30). In those bursts, {Q5['either']} of the 55 cities rose above twice the World Health Organization daily guideline, and {Q5['both']} of them did so in both bursts. The first burst peaked in New York City at {Q5['ny_peak']:.1f} micrograms per cubic meter on June 7, more than four times the guideline. The second was stronger: Pittsburgh reached {Q5['highest'][0]['pm2_5']:.1f}, Washington {Q5['highest'][1]['pm2_5']:.1f}, Indianapolis {Q5['highest'][2]['pm2_5']:.1f} and Baltimore {Q5['highest'][3]['pm2_5']:.1f}. The other {Q5['never_reached']} cities, mostly in the West and the South, were not reached; Phoenix, for example, stayed below the guideline throughout. Each burst lasted only a few days, but in the affected cities the air was more than double its usual level on a median of {Q5['median_days_over_double_usual']:.0f} days between June 1 and July 15, with the longest unbroken stretch typically about {Q5['median_longest_run_days']:.0f} days. One caution: the records show when and where the air got worse, but they cannot name the cause, so the link to the Canadian wildfires rests on the timing and on public reports.</p>
+{fig("qa_smoke_two_bursts.png", "Two bursts of smoke, June 2023",
+     "The shaded bands mark the two bursts. New York peaked in the first, Chicago and Pittsburgh in the second, while Phoenix, far from the smoke, stayed under the guideline.")}
+
+<h3>6. Do cities with higher levels of fine particles also have higher rates of asthma?</h3>
+<p>No, not in these numbers. Among the {Q6['cities']} cities with both air and health records, the cleanest third of cities had an asthma rate of {Q6['asthma_by_pm_third']['low']:.1f}% of adults, the middle third {Q6['asthma_by_pm_third']['mid']:.1f}% and the dirtiest third {Q6['asthma_by_pm_third']['high']:.1f}%, which is essentially the same. Los Angeles, the city with the highest yearly level of fine particles, had an asthma rate of {Q6['la_asthma']:.1f}%, below the typical city ({Q6['city_median_asthma']:.1f}%), while {Q6['highest_asthma'][0]} had the highest rate ({Q6['highest_asthma'][1]:.1f}%) and {Q6['lowest_asthma'][0]} the lowest ({Q6['lowest_asthma'][1]:.1f}%). This does not show that dirty air is harmless, because asthma depends on many things and one year of air readings cannot capture a lifetime of exposure.</p>
+
+<h3>7. How closely does the share of adults who smoke track the share of adults living with COPD across US counties?</h3>
+<p>Very closely. Among {Q7['counties']:,} counties, the fifth with the fewest smokers (about {Q7['lowest_fifth_smoking']:.0f}% of adults) had a COPD rate of {Q7['lowest_fifth_copd']:.1f}%, while the fifth with the most smokers (about {Q7['highest_fifth_smoking']:.0f}%) had a COPD rate of {Q7['highest_fifth_copd']:.1f}%, which is about {Q7['highest_fifth_copd'] / Q7['lowest_fifth_copd']:.1f} times as high.</p>
+
+<h3>8. Do regions of the country differ in both air quality and respiratory illness, and what could explain the differences?</h3>
+<p>Yes, but air quality and illness do not move together. The Northeast had the highest average level of fine particles ({q_regions['Northeast']['pm2_5_mean']:.1f} micrograms per cubic meter) yet the lowest COPD rate ({q_regions['Northeast']['copd']:.1f}%), while the Midwest had the highest asthma ({q_regions['Midwest']['asthma']:.1f}%) and COPD ({q_regions['Midwest']['copd']:.1f}%) rates with a moderate level of particles ({q_regions['Midwest']['pm2_5_mean']:.1f}). The South ({q_regions['South']['pm2_5_mean']:.1f}) and the West ({q_regions['West']['pm2_5_mean']:.1f}) had the cleanest air and middling illness rates. Smoking is a likely explanation: {pc(q_regions['Midwest']['smoking'] / 100, 1)} of Midwestern adults smoke against {pc(q_regions['Northeast']['smoking'] / 100, 1)} in the Northeast. One limit applies: the Northeast is represented by only {QN['q8_counts']['Northeast']} cities here, because Philadelphia and Pittsburgh had no matching county health record.</p>
+
+<h3>9. Can US cities be grouped into a small number of types that share similar weather, air quality, and health profiles?</h3>
+<p>Yes. The {sum(sizes.values())} cities with both air and health records sorted into four broad types: {sizes['1']} cool, clean and healthier cities, mostly in the West; {sizes['0']} warm cities with low pollution but many adults without health insurance; {sizes['2']} heartland and Deep South cities with a heavy burden of lung disease; and {sizes['3']} large metropolitan areas with the dirtiest air. Cities of the same type could learn from one another's experience.</p>
+
+<h3>10. Which weather conditions are the best warning signs that a day will have unhealthy air, and can an air quality category be forecast from weather alone?</h3>
+<p>The best warning sign is a hot, very sunny, still summer day. Of the days with a high of at least 30 C (86 F) and very strong sunshine, {pc(Q10['hot_sunny_share'], 0)} were unhealthy, against {pc(Q10['other_share'], 0)} of all other days; when the wind was also calm, {pc(Q10['hot_sunny_calm_share'], 0)} were unhealthy, but only {pc(Q10['hot_sunny_windy_share'], 0)} when it was windy. Forecasting the exact category from the weather works only partly. The best attempt, which used the weather, the season and the region of the country, was right on about {BESTM['accuracy'] * 100:.0f} of every 100 days, against {GX['baseline_accuracy'] * 100:.0f} for always guessing the most common category, and it caught about {BESTM['recall']['Unhealthy'] * 100:.0f} of every 100 unhealthy days. A warning can be set to catch more of them, but it then raises more false alarms: set to raise many alerts, one warning caught about {LGBAL['recall'] * 100:.0f} of every 100 unhealthy days, yet only {LGBAL['precision'] * 100:.0f}% of its alerts were right. Weather raises the alarm on the riskiest days, but it cannot be the only guide.</p>
+</section>
+"""
+intro = intro.replace("@@QA@@", QA_HTML)
+
+# ============================================================================ CONCLUSIONS TAB (final, plain language)
+CN = json.loads((ROOT / "data" / "clean" / "conclusions_numbers.json").read_text(encoding="utf-8"))
+CS, CWARN, CBEST = CN["season_share"], CN["warning"], CN["best_three_group"]
+
+concl = f"""
+<h1>Conclusions</h1>
+<p class="sub">What the findings mean for everyday life</p>
+
+<section>
+<p>Across 55 large American cities and every day of 2023, the air was unhealthy on {CN['unhealthy_days']:,} of {CN['days']:,} city-days, which is about one day in eleven ({pc(CN['unhealthy_share'])}). Here, "unhealthy" means the point on the government's air quality scale at which sensitive groups, such as children, older adults and people with asthma or lung disease, are advised to take care. On about one day in six ({pc(QN['above_who_share'], 0)}), the amount of fine particles in the air was above the daily limit recommended by the World Health Organization. The cities were far from equal. Riverside, California had the most unhealthy days ({Q1['top'][0]['days']}, or {pc(Q1['top'][0]['share'], 0)} of the year), Los Angeles followed ({pc(Q1['top'][1]['share'], 0)}), and Honolulu and Anchorage had none at all. Over the whole year, Los Angeles, New York and San Diego had the highest averages of fine particles, and Tucson, Anchorage and Colorado Springs the lowest. The cities with the most unhealthy days were warmer and sunnier, with a typical daily high of {Q1['top8_mean_high_temp_c']:.1f} C ({Q1['top8_mean_high_temp_c'] * 9 / 5 + 32:.0f} F) against {Q1['bottom8_mean_high_temp_c']:.1f} C ({Q1['bottom8_mean_high_temp_c'] * 9 / 5 + 32:.0f} F) for the eight with the fewest. Most days in most cities were fine, but a minority of days carried most of the risk. These numbers come from a computer simulation of the atmosphere and not from a sensor on every street corner, so they show patterns more reliably than they show the exact reading on one block.</p>
+
+{fig("eda_04_city_ranking.png", "The cleanest and the dirtiest cities",
+     "Blue bars are the ten cities with the cleanest air over the year and red bars are the ten with the dirtiest. Cities on the California coast and along the Northeast corridor tend to be at the dirty end.")}
+
+<p>The clearest finding is that unhealthy air is a hot-weather problem. Summer days were unhealthy {pc(CS['Summer'], 0)} of the time, compared with {pc(CS['Spring'], 0)} in spring, {pc(CS['Fall'], 0)} in fall and {pc(CS['Winter'], 0)} in winter, and about {pc(Q10['summer_share_of_unhealthy'], 0)} of all unhealthy days fell in summer. The effect of heat and sunshine is strong: on hot days (a high of at least 30 C, or 86 F) with very strong sunshine, {pc(CN['hot_sunny_unhealthy'], 0)} of the days were unhealthy, against {pc(CN['other_unhealthy'], 0)} of all other days. The amount of ozone, the main ingredient of smog, almost doubled from the dimmest fifth of days ({Q2['ozone_by_sun_quintile'][0]:.0f} micrograms per cubic meter) to the sunniest fifth ({Q2['ozone_by_sun_quintile'][4]:.0f}). Wind made a large difference on top of that. Among the hot, sunny days, {pc(CN['hot_sunny_calm'], 0)} were unhealthy when the wind was calm (below about 10 miles per hour) and only {pc(CN['hot_sunny_windy'], 0)} when it was windy (above about 13 miles per hour). Across all days, windy days had about {(1 - Q4['windy_mean'] / Q4['calm_mean']) * 100:.0f}% fewer fine particles than calm ones, while rain mattered much less, with {(1 - Q3['rain_mean'] / Q3['dry_mean']) * 100:.0f}% fewer on rainy days. This fits what scientists have long explained: sunshine and heat cook the exhaust from traffic and industry into smog, calm air lets it pile up, and wind mixes it upward and carries it away. A hot, sunny, still summer afternoon is therefore the day to watch.</p>
+
+{fig("concl_risky_days.png", "When the air turns unhealthy",
+     "The left panel shows how often the air was unhealthy in each season, and the right panel compares hot, sunny days with all other days and splits the hot, sunny days by how hard the wind blew. The risk climbs from 6% on ordinary days to 53% on hot, sunny, calm ones.")}
+
+<p>Weather in a city cannot warn about everything, and the clearest proof is wildfire smoke. In June 2023, smoke from fires in Canada reached the American cities in two bursts, one in the first ten days of the month and one at its end. In those bursts, {Q5['either']} of the 55 cities rose above twice the World Health Organization daily guideline, and {Q5['both']} of them did so both times. New York City reached about {Q5['ny_peak']:.0f} micrograms per cubic meter on June 7, more than four times the guideline, and in the second burst Pittsburgh reached {Q5['highest'][0]['pm2_5']:.0f}, Washington {Q5['highest'][1]['pm2_5']:.0f} and Indianapolis {Q5['highest'][2]['pm2_5']:.0f}. The other {Q5['never_reached']} cities, mostly in the West and the South, were not reached, and Phoenix, for example, stayed under the guideline throughout. Each burst lasted only a few days, but in the affected cities the air was more than double its usual level on a median of {Q5['median_days_over_double_usual']:.0f} days between June 1 and July 15. The records show when and where the air got worse but cannot name the cause, so the link to the wildfires rests on the timing and on public reports. Because the smoke came from far outside the cities, a city's own weather could not have predicted it. Scientists expect warmer and drier conditions to lengthen fire seasons, so such episodes may become more common. A useful warning system therefore has to watch the skies far upwind as well as the weather at home.</p>
+
+{fig("qa_smoke_two_bursts.png", "Two bursts of smoke, June 2023",
+     "The shaded bands mark the two bursts. New York peaked in the first, Chicago and Pittsburgh in the second, while Phoenix, far from the smoke, stayed under the guideline.")}
+
+<p>Lung disease follows smoking more clearly than it follows the air. Among {Q7['counties']:,} US counties, the fifth with the fewest smokers (about {Q7['lowest_fifth_smoking']:.0f}% of adults) had a rate of COPD, a long-term lung disease, of {Q7['lowest_fifth_copd']:.1f}%, while the fifth with the most smokers (about {Q7['highest_fifth_smoking']:.0f}%) had a rate of {Q7['highest_fifth_copd']:.1f}%, almost twice as high. The cities with the dirtiest air were not the cities with the most asthma: the cleanest, middle and dirtiest thirds of the cities had asthma rates of {Q6['asthma_by_pm_third']['low']:.1f}%, {Q6['asthma_by_pm_third']['mid']:.1f}% and {Q6['asthma_by_pm_third']['high']:.1f}%, and Los Angeles, with the highest yearly level of fine particles, had a rate of {Q6['la_asthma']:.1f}%, below the typical city ({Q6['city_median_asthma']:.1f}%). This does not show that dirty air is harmless. Asthma and COPD build up over a lifetime and depend on smoking, income, health insurance, housing, work and genes, and a single year of air readings cannot capture all of that. In these numbers, the amount of smoking says more about a place's lung disease than a year of air readings does. The health records describe whole counties, so they show where illness is common but not why. Regions differ in both air and illness, but not together: the Northeast had the highest average level of fine particles yet the lowest COPD rate, while the Midwest had the highest asthma and COPD rates and also the most smokers ({Q8['Midwest']['smoking']:.1f}% of adults against {Q8['Northeast']['smoking']:.1f}% in the Northeast). Taken together, the numbers sort the {sum(Q9['sizes'].values())} cities with both air and health records into four broad types: {Q9['sizes']['1']} cool, clean and healthier cities, mostly in the West; {Q9['sizes']['0']} warm cities with low pollution but many adults without health insurance; {Q9['sizes']['2']} heartland and Deep South cities with a heavy burden of lung disease; and {Q9['sizes']['3']} large metropolitan areas with the dirtiest air. Cities of one type may be able to learn from one another.</p>
+
+{fig("eda_12_smoking_vs_copd.png", "Smoking and COPD rise together",
+     "Each dot is one US county. Counties where a larger share of adults smoke tend to have a larger share of adults living with COPD.")}
+
+<p>Could unhealthy air be forecast from the weather alone? Only partly. The weather and the season together explain roughly one-tenth of the day-to-day ups and downs in the amount of fine particles, and a guess made from them was only about {(1 - LMAIN['mae'] / LMAIN['baseline_mae']) * 100:.0f}% closer to the truth than simply guessing the yearly average. The best attempt at sorting each day into healthy, moderate or unhealthy, using the weather, the season and the region of the country, was right on {CBEST['accuracy'] * 100:.0f} of every 100 days, against {CBEST['baseline_accuracy'] * 100:.0f} of every 100 for always guessing the most common group. It caught about {CBEST['caught'] * 100:.0f} of every 100 unhealthy days, and {CBEST['right'] * 100:.0f}% of its alerts were right. A warning can be set to catch more of them, but it then raises more false alarms: a version that raised few alerts caught about {CWARN['Few alerts']['caught'] * 100:.0f} of every 100 unhealthy days, one that raised many caught about {CWARN['Many alerts']['caught'] * 100:.0f}, and only about {CWARN['Many alerts']['right'] * 100:.0f}% of those alerts were right. Knowing which city a day belonged to improved the guesses, which says that local sources of pollution matter alongside the weather. An elaborate system built from hundreds of small rules was right on only about {(GX['models'][GX['ranking_by_accuracy'][0]]['accuracy'] - GX['models']['Decision tree']['accuracy']) * 100:.0f} more days in every 100 than a single simple rule, so better information about traffic, industry and smoke would likely help more than a cleverer calculation. Weather can raise the alarm on the riskiest days, but it cannot be the only watchman.</p>
+
+{fig("concl_warning_tradeoff.png", "The trade-off in a weather-based warning",
+     "Each group of bars is the same warning set to raise few, a balanced number, or many alerts. Moving to the right catches more of the unhealthy days (red) but a smaller share of the alerts turn out to be right (blue).")}
+
+<p>For ordinary people, the message is practical. On hot, sunny, still summer days, it is worth checking the local air quality report, especially for children, older adults and anyone with asthma or lung disease. Outdoor exercise can be moved to the cooler morning, rescue medicines can be kept close, and on smoky days windows can be closed and indoor air filtered. Parents and teachers can use the same rule of thumb when they plan outdoor recess and sports, and employers can shift heavy outdoor work away from the hottest, stillest afternoons. For communities, the findings argue for more air monitors, since weather alone cannot say where the air is unhealthy, for steady efforts to cut vehicle and industrial exhaust, and for programs that help people stop smoking, which would protect lungs even on clean-air days. For health officials, the best use of a weather-based warning is as an early hint that is confirmed by measurements, and not as a stand-alone alarm. These results have limits: they cover one year and 55 cities, the air quality values are simulated estimates, and the health numbers describe whole counties and not individuals. Even so, they point in one direction. Good weather does not guarantee clean air, bad weather does not guarantee dirty air, and the days when the air is most dangerous are the days when the people most at risk deserve the clearest warning.</p>
+</section>
 """
 
 (ROOT / "style.css").write_text(CSS, encoding="utf-8")

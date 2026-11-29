@@ -1,0 +1,323 @@
+{
+  "days": 20075,
+  "cities": 55,
+  "above_who_share": 0.17190535491905354,
+  "q1": {
+    "top": [
+      {
+        "city": "Riverside",
+        "share": 0.3863013698630137,
+        "days": 141
+      },
+      {
+        "city": "Los Angeles",
+        "share": 0.2465753424657534,
+        "days": 90
+      },
+      {
+        "city": "Phoenix",
+        "share": 0.2136986301369863,
+        "days": 78
+      },
+      {
+        "city": "New Orleans",
+        "share": 0.20273972602739726,
+        "days": 74
+      },
+      {
+        "city": "Las Vegas",
+        "share": 0.18356164383561643,
+        "days": 67
+      },
+      {
+        "city": "Atlanta",
+        "share": 0.17534246575342466,
+        "days": 64
+      }
+    ],
+    "bottom": [
+      {
+        "city": "Portland",
+        "share": 0.005479452054794521,
+        "days": 2
+      },
+      {
+        "city": "Miami",
+        "share": 0.005479452054794521,
+        "days": 2
+      },
+      {
+        "city": "San Jose",
+        "share": 0.005479452054794521,
+        "days": 2
+      },
+      {
+        "city": "Boise",
+        "share": 0.0027397260273972603,
+        "days": 1
+      },
+      {
+        "city": "Honolulu",
+        "share": 0.0,
+        "days": 0
+      },
+      {
+        "city": "Anchorage",
+        "share": 0.0,
+        "days": 0
+      }
+    ],
+    "top8_mean_high_temp_c": 25.223013698630137,
+    "bottom8_mean_high_temp_c": 18.923458904109587,
+    "top8_mean_sun": 18.087801369863016,
+    "bottom8_mean_sun": 16.503164383561646,
+    "cities_with_no_unhealthy_day": 2,
+    "cities_with_no_unhealthy_day_names": [
+      "Honolulu",
+      "Anchorage"
+    ]
+  },
+  "q2": {
+    "ozone_by_sun_quintile": [
+      67.02636815920398,
+      82.91201395812563,
+      102.71677451468392,
+      118.75324027916251,
+      129.45502118116121
+    ],
+    "ozone_by_temp_quintile": [
+      76.27333169170156,
+      82.68418443232524,
+      99.13646532438479,
+      115.00933400605449,
+      128.4069621838217
+    ],
+    "sun_cuts": [
+      9.56,
+      14.41,
+      19.65,
+      24.62
+    ],
+    "temp_cuts": [
+      6.9,
+      13.4,
+      19.3,
+      24.1
+    ]
+  },
+  "q3": {
+    "dry_median": 9.366666666666664,
+    "rain_median": 9.075,
+    "dry_mean": 10.874620869040154,
+    "rain_mean": 10.181775020389141,
+    "dry_days": 14353,
+    "rain_days": 5722
+  },
+  "q4": {
+    "calm_mean": 12.115435874484062,
+    "breezy_mean": 10.92495645667746,
+    "windy_mean": 8.955553232998884,
+    "calm_cut_kmh": 15.4,
+    "windy_cut_kmh": 21.3
+  },
+  "q5": {
+    "burst1_cities": 21,
+    "burst2_cities": 15,
+    "either": 21,
+    "both": 15,
+    "never_reached": 34,
+    "median_days_over_double_usual": 21.0,
+    "median_longest_run_days": 7.0,
+    "longest_run_max": 13,
+    "longest_run_city": "Kansas City",
+    "ny_peak": 64.28750000000001,
+    "ny_peak_date": "2023-06-07",
+    "highest": [
+      {
+        "city": "Pittsburgh",
+        "pm2_5": 78.71666666666667,
+        "date": "2023-06-29"
+      },
+      {
+        "city": "Washington",
+        "pm2_5": 78.47500000000001,
+        "date": "2023-06-29"
+      },
+      {
+        "city": "Indianapolis",
+        "pm2_5": 76.46249999999999,
+        "date": "2023-06-28"
+      },
+      {
+        "city": "Baltimore",
+        "pm2_5": 73.94166666666666,
+        "date": "2023-06-29"
+      }
+    ],
+    "who_guideline": 15,
+    "hit_cities": [
+      "Atlanta",
+      "Baltimore",
+      "Boston",
+      "Charlotte",
+      "Chicago",
+      "Cincinnati",
+      "Cleveland",
+      "Columbus",
+      "Detroit",
+      "Indianapolis",
+      "Kansas City",
+      "Louisville",
+      "Memphis",
+      "Milwaukee",
+      "Minneapolis",
+      "New York",
+      "Philadelphia",
+      "Pittsburgh",
+      "Raleigh",
+      "St. Louis",
+      "Washington"
+    ],
+    "region_of_hit": "Northeast, Mid-Atlantic, Midwest and Ohio Valley"
+  },
+  "q6": {
+    "r": -0.11586080288233636,
+    "asthma_by_pm_third": {
+      "low": 10.01764705882353,
+      "mid": 10.3875,
+      "high": 10.094117647058823
+    },
+    "cities": 50,
+    "highest_asthma": [
+      "Detroit",
+      12.3
+    ],
+    "lowest_asthma": [
+      "San Jose",
+      7.9
+    ],
+    "la_asthma": 9.1,
+    "city_median_asthma": 10.149999999999999
+  },
+  "q7": {
+    "r": 0.8451935906133651,
+    "counties": 2956,
+    "lowest_fifth_smoking": 11.352782462057336,
+    "lowest_fifth_copd": 6.162900505902192,
+    "highest_fifth_smoking": 20.949395509499137,
+    "highest_fifth_copd": 11.121243523316062
+  },
+  "q8": {
+    "Midwest": {
+      "pm2_5_mean": 11.44274200913242,
+      "asthma": 10.870000000000001,
+      "copd": 6.74,
+      "smoking": 14.05
+    },
+    "Northeast": {
+      "pm2_5_mean": 13.946809360730594,
+      "asthma": 10.5,
+      "copd": 4.75,
+      "smoking": 9.649999999999999
+    },
+    "South": {
+      "pm2_5_mean": 10.623637523502552,
+      "asthma": 9.905882352941177,
+      "copd": 5.694117647058824,
+      "smoking": 12.36470588235294
+    },
+    "West": {
+      "pm2_5_mean": 9.723166992824527,
+      "asthma": 10.0,
+      "copd": 5.1380952380952385,
+      "smoking": 10.890476190476189
+    }
+  },
+  "q8_counts": {
+    "West": 21,
+    "South": 17,
+    "Midwest": 10,
+    "Northeast": 2
+  },
+  "q9": {
+    "sizes": {
+      "0": 14,
+      "1": 15,
+      "2": 12,
+      "3": 9
+    },
+    "members": {
+      "0": [
+        "Albuquerque",
+        "Bakersfield",
+        "Dallas",
+        "El Paso",
+        "Fresno",
+        "Honolulu",
+        "Houston",
+        "Jacksonville",
+        "Las Vegas",
+        "Miami",
+        "Omaha",
+        "San Antonio",
+        "Tampa",
+        "Tucson"
+      ],
+      "1": [
+        "Anchorage",
+        "Austin",
+        "Boise",
+        "Boston",
+        "Boulder",
+        "Colorado Springs",
+        "Denver",
+        "Minneapolis",
+        "Portland",
+        "Raleigh",
+        "Sacramento",
+        "Salt Lake City",
+        "San Francisco",
+        "San Jose",
+        "Seattle"
+      ],
+      "2": [
+        "Birmingham",
+        "Cincinnati",
+        "Cleveland",
+        "Columbus",
+        "Detroit",
+        "Indianapolis",
+        "Kansas City",
+        "Memphis",
+        "Milwaukee",
+        "Nashville",
+        "New Orleans",
+        "Oklahoma City"
+      ],
+      "3": [
+        "Atlanta",
+        "Charlotte",
+        "Chicago",
+        "Los Angeles",
+        "New York",
+        "Phoenix",
+        "Riverside",
+        "San Diego",
+        "Washington"
+      ]
+    }
+  },
+  "q10": {
+    "summer_share": 0.2626482213438735,
+    "fall_share": 0.03176823176823177,
+    "hot_sunny_share": 0.36157407407407405,
+    "other_share": 0.06006140106056378,
+    "hot_sunny_calm_share": 0.5252854812398042,
+    "hot_sunny_windy_share": 0.2200557103064067,
+    "calm_cut_kmh": 15.4,
+    "windy_cut_kmh": 21.3,
+    "hot_sunny_days": 2160,
+    "unhealthy_share": 0.09250311332503114,
+    "summer_share_of_unhealthy": 0.715670436187399
+  }
+}
